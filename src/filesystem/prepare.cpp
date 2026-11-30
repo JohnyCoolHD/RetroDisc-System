@@ -16,7 +16,13 @@
     ================================================================
 */
 
-bool prepareFilesystem(
+/*
+    Computes every path (game directory, normalized executable,
+    persistent data, temporary mount points) without creating or
+    mounting anything. Also used by --dry-run.
+*/
+
+bool planFilesystem(
     Context& ctx
 )
 {
@@ -194,6 +200,26 @@ bool prepareFilesystem(
             pid
         ) /
         "work";
+
+
+    return true;
+}
+
+
+/*
+    ================================================================
+    PREPARE FILESYSTEM
+    ================================================================
+*/
+
+bool prepareFilesystem(
+    Context& ctx
+)
+{
+    if(!planFilesystem(ctx))
+    {
+        return false;
+    }
 
 
     try

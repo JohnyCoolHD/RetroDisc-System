@@ -6,6 +6,7 @@
 #include <filesystem>
 #include <fstream>
 #include <iostream>
+#include <iterator>
 #include <string>
 
 
@@ -339,6 +340,72 @@ bool createDefaultGameConfig(
         << ctx.runtime
         << std::endl;
 
+
+    return true;
+}
+
+
+
+/*
+    ================================================================
+    READ DEFAULT GAME CONFIG (no side effects)
+    ================================================================
+*/
+
+bool readDefaultGameConfig(
+    const Context& ctx,
+    std::string& output
+)
+{
+    const auto externalConfigPath =
+        ctx.root /
+        "config.json";
+
+    std::error_code ec;
+
+    if(std::filesystem::is_regular_file(
+        externalConfigPath,
+        ec
+    ))
+    {
+        std::ifstream file(
+            externalConfigPath
+        );
+
+        if(!file)
+        {
+            std::cerr
+                << "Could not read config next to executable:"
+                << std::endl
+                << "    "
+                << externalConfigPath
+                << std::endl;
+
+            return false;
+        }
+
+        output.assign(
+            std::istreambuf_iterator<char>(file),
+            std::istreambuf_iterator<char>()
+        );
+
+        return true;
+    }
+
+    if(!getEmbeddedRuntimeConfig(
+        ctx.runtime,
+        output
+    ))
+    {
+        std::cerr
+            << "Embedded runtime configuration not found:"
+            << std::endl
+            << "    "
+            << ctx.runtime
+            << std::endl;
+
+        return false;
+    }
 
     return true;
 }

@@ -162,9 +162,18 @@ std::string buildProtonCommand(
             ec
         );
 
+    /*
+        Not validated for --dry-run (nothing is mounted) and for a
+        custom prefix (Proton creates pfx/ on the first launch).
+    */
+
     if(
-        ec ||
-        !std::filesystem::is_directory(prefixStatus)
+        !ctx.options.dryRun &&
+        !ctx.customPrefix &&
+        (
+            ec ||
+            !std::filesystem::is_directory(prefixStatus)
+        )
     )
     {
         std::cerr

@@ -27,6 +27,15 @@ bool prepareFilesystem(
     Context& ctx
 );
 
+/*
+    Computes all game filesystem paths without creating or mounting
+    anything (used by --dry-run).
+*/
+
+bool planFilesystem(
+    Context& ctx
+);
+
 
 bool mountOverlay(
     Context& ctx

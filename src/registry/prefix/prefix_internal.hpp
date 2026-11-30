@@ -125,6 +125,50 @@ bool updateGlobalProtonPrefix(
 
 /*
     ================================================================
+    RESOLVE GLOBAL PREFIX
+    ================================================================
+
+    Resolves the Proton build (ctx.resolvedProtonPath) and sets
+    ctx.globalPrefixDirectory. Creates nothing.
+*/
+
+bool resolveGlobalPrefix(
+    Context& ctx,
+    std::string& versionIdentifier
+);
+
+
+/*
+    ================================================================
+    ASSIGN PREFIX PATHS
+    ================================================================
+
+    Sets the lower / persistent upper / runtime upper / work /
+    merged paths. Creates nothing.
+*/
+
+void assignPrefixPaths(
+    Context& ctx
+);
+
+
+/*
+    ================================================================
+    CUSTOM PREFIX (--prefix)
+    ================================================================
+*/
+
+bool assignCustomPrefixPaths(
+    Context& ctx
+);
+
+bool prepareCustomPrefix(
+    Context& ctx
+);
+
+
+/*
+    ================================================================
     PREPARE GAME PREFIX
     ================================================================
 */

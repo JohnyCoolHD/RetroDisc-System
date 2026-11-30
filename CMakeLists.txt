@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.16)
 
-project(RetroDisc)
+project(RetroDisc VERSION 2.4.0)
 
 
 # ================================================================
@@ -241,6 +241,10 @@ add_executable(
 
     src/main/main.cpp
     src/main/parse_command_line.cpp
+    src/main/apply_command_line_options.cpp
+    src/main/help.cpp
+    src/main/dry_run.cpp
+    src/log/logging.cpp
     src/main/set_process_name.cpp
 
     src/config/path.cpp
@@ -269,6 +273,10 @@ add_executable(
     src/registry/prefix/initialize_global_prefix.cpp
     src/registry/prefix/is_personal_home_symlink.cpp
     src/registry/prefix/prepare_game_prefix.cpp
+    src/registry/prefix/assign_prefix_paths.cpp
+    src/registry/prefix/resolve_global_prefix.cpp
+    src/registry/prefix/prepare_custom_prefix.cpp
+    src/registry/prefix/plan_prefix.cpp
     src/registry/prefix/prepare_prefix.cpp
     src/registry/prefix/resolve_global_prefix_directory.cpp
     src/registry/prefix/resolve_proton_version_identifier.cpp
@@ -304,6 +312,10 @@ add_executable(
     src/runtime/print_environment.cpp
     src/runtime/remove_broken_or_invalid_entry.cpp
     src/runtime/resolve_proton.cpp
+    src/runtime/resolve_runtime.cpp
+    src/runtime/resolve_wine.cpp
+    src/runtime/reserved_environment_name.cpp
+    src/runtime/describe_launch_command.cpp
     src/runtime/run_command.cpp
     src/runtime/shell_quote.cpp
     src/runtime/valid_environment_name.cpp
@@ -322,6 +334,19 @@ add_executable(
     src/discord/set_activity.cpp
 
     "${RETRODISC_GENERATED_RUNTIME_CONFIG_CPP}"
+)
+
+
+# ================================================================
+# VERSION (shown by --version)
+# ================================================================
+
+target_compile_definitions(
+    RetroDisc
+
+    PRIVATE
+
+    RETRODISC_VERSION="${PROJECT_VERSION}"
 )
 
 

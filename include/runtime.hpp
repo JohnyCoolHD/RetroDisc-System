@@ -16,6 +16,35 @@ std::filesystem::path resolveProton(
 
 /*
 ============================================================
+RUNTIME RESOLUTION
+============================================================
+
+Resolves the selected Wine or Proton (including
+--runtime-path / --runtime-version). Must run before the
+filesystem and the prefix are prepared.
+*/
+
+bool resolveRuntime(
+    Context& ctx
+);
+
+
+/*
+============================================================
+LAUNCH COMMAND (DRY RUN)
+============================================================
+
+Builds the command launchGame() would execute without running
+it. Empty if it cannot be built.
+*/
+
+std::string describeLaunchCommand(
+    Context& ctx
+);
+
+
+/*
+============================================================
 GAME LAUNCH
 ============================================================
 

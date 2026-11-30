@@ -30,26 +30,7 @@ bool appendUserEnvironment(
             replace the canonical Windows profile.
         */
 
-        if(
-            key == "WINEPREFIX" ||
-            key == "STEAM_COMPAT_DATA_PATH" ||
-            key == "STEAM_COMPAT_CLIENT_INSTALL_PATH" ||
-            key == "STEAM_COMPAT_INSTALL_PATH" ||
-            key == "SteamAppId" ||
-            key == "SteamGameId" ||
-            key == "WINEUSERNAME" ||
-            key == "USERNAME" ||
-            key == "USERPROFILE" ||
-            key == "APPDATA" ||
-            key == "LOCALAPPDATA" ||
-            key == "WINEDLLOVERRIDES" ||
-            key == "WINEESYNC" ||
-            key == "WINEFSYNC" ||
-            key == "WINE_NTSYNC" ||
-            key == "XDG_CONFIG_HOME" ||
-            key == "XDG_DATA_HOME" ||
-            key == "XDG_CACHE_HOME"
-        )
+        if(isReservedEnvironmentName(key))
         {
             continue;
         }

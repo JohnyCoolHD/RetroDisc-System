@@ -65,6 +65,14 @@ bool loadConfig(
         ============================================================
     */
 
+    ctx.configPath =
+        path;
+
+    ctx.configFromDefaults =
+        false;
+
+    std::string defaultConfigText;
+
     std::error_code ec;
 
     if(
@@ -79,7 +87,28 @@ bool loadConfig(
             << std::endl;
 
 
-        if(
+        if(ctx.options.dryRun)
+        {
+            /*
+                A dry run must not write anything: use the
+                defaults that would be written, without creating
+                the file.
+            */
+
+            if(
+                !readDefaultGameConfig(
+                    ctx,
+                    defaultConfigText
+                )
+            )
+            {
+                return false;
+            }
+
+            ctx.configFromDefaults =
+                true;
+        }
+        else if(
             !createDefaultGameConfig(
                 ctx
             )
@@ -100,21 +129,25 @@ bool loadConfig(
         ============================================================
     */
 
-    std::ifstream file(
-        path
-    );
+    std::ifstream file;
 
-
-    if(!file)
+    if(!ctx.configFromDefaults)
     {
-        std::cerr
-            << "Config not found:"
-            << std::endl
-            << "    "
-            << path
-            << std::endl;
+        file.open(
+            path
+        );
 
-        return false;
+        if(!file)
+        {
+            std::cerr
+                << "Config not found:"
+                << std::endl
+                << "    "
+                << path
+                << std::endl;
+
+            return false;
+        }
     }
 
 
@@ -122,8 +155,18 @@ bool loadConfig(
     {
         json data;
 
-        file >>
-            data;
+        if(ctx.configFromDefaults)
+        {
+            data =
+                json::parse(
+                    defaultConfigText
+                );
+        }
+        else
+        {
+            file >>
+                data;
+        }
 
 
         /*
@@ -581,7 +624,11 @@ bool loadConfig(
     */
 
     std::cout
-        << "Loaded config:"
+        << (
+            ctx.configFromDefaults
+                ? "Using default config (not created):"
+                : "Loaded config:"
+        )
         << std::endl
         << "    "
         << path

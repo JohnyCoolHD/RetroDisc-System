@@ -51,7 +51,39 @@ Game/
 ```bash
 ./RetroDisc
 ./RetroDisc --datapath /path/to/memory-card
+./RetroDisc --runtime proton --runtime-version GE-Proton9-27 --no-discord
+./RetroDisc --dry-run --args "-windowed"
 ```
+
+### Options
+
+The command line overrides `config.json`, which overrides `manifest.json`. Options can be written as `--option value` or `--option=value`.
+
+| Option | Description |
+| --- | --- |
+| `--datapath <dir>` | Store all persistent data in `<dir>` instead of `~/Games/RetroDisc/<gameId>/`. |
+| `--runtime <wine\|proton>` | Select the runtime. |
+| `--runtime-path <path>` | Use the runtime at `<path>`. Proton: the `proton` script or its directory. Wine: the `wine` binary or a runtime directory containing `bin/wine`. |
+| `--runtime-version <version>` | Select a specific runtime version. Proton: the directory name, e.g. `GE-Proton9-27` (searched in Steam's `compatibilitytools.d` and `steamapps/common`). Wine: searched in `~/.RetroDisc/runtime/wine/<version>`, Lutris and Bottles runner folders; the `wine` from `PATH` is used if its version matches. |
+| `--prefix <dir>` | Use `<dir>` directly as the Wine prefix (see below). |
+| `--args <args>` | Extra arguments for the game, appended to those from `config.json`. Quotes are supported: `--args "-windowed 'My Profile'"`. |
+| `--env <KEY=VALUE>` | Set an environment variable. Can be repeated. Variables owned by RetroDisc (e.g. `WINEPREFIX`) are ignored. |
+| `--verbose` | More detailed logs. |
+| `--quiet` | Suppress RetroDisc's console output (errors stay) and Wine's debug output (`WINEDEBUG=-all`, unless you set `WINEDEBUG`). |
+| `--no-discord` | Disable Discord Rich Presence. |
+| `--dry-run` | Print the effective configuration and the command that would be executed. Nothing is created, mounted, initialized or started. Exit code 1 if problems were found. |
+| `--help` | Show all options. |
+| `--version` | Show the RetroDisc version. |
+
+`--verbose` and `--quiet` cannot be combined.
+
+### Custom prefix (`--prefix`)
+
+By default RetroDisc builds the prefix from a shared base prefix plus a small per-game delta (overlay). `--prefix <dir>` bypasses that: the directory is used **directly** as the prefix. Everything the game writes to the prefix goes into `<dir>`, and nothing is stored in `<datapath>/prefix`. The game files and `--datapath` are not affected.
+
+- Wine: `<dir>` is the prefix. It is initialized with `wineboot` if it does not exist yet.
+- Proton: `<dir>` is the compat-data directory (it contains `pfx/`). An empty directory is initialized by Proton on the first launch. A plain Wine prefix is rejected.
+- RetroDisc does not rewrite the user profiles of a custom prefix.
 
 ## Requirements
 

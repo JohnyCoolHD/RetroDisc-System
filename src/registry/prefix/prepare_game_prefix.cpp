@@ -55,41 +55,13 @@ bool prepareGamePrefix(Context& ctx)
         and is used as the overlay lower directory.
     */
 
-    const auto persistentGameDirectory =
-        ctx.dataPath.empty()
-            ? getHome() /
-              "Games" /
-              "RetroDisc" /
-              ctx.gameId
-            : ctx.dataPath;
+    assignPrefixPaths(
+        ctx
+    );
 
 
     const auto temporaryPrefixDirectory =
-        std::filesystem::path("/tmp") /
-        (
-            ctx.gameId +
-            "-" +
-            std::to_string(getpid())
-        );
-
-
-    ctx.prefixLowerDirectory =
-        ctx.globalPrefixDirectory;
-
-
-    ctx.prefixOverlayDirectory =
-        persistentGameDirectory /
-        "prefix";
-
-
-    ctx.prefixRuntimeUpperDirectory =
-        temporaryPrefixDirectory /
-        "prefix_upper";
-
-
-    ctx.prefixWorkDirectory =
-        temporaryPrefixDirectory /
-        "prefix_work";
+        ctx.prefixMergedDirectory.parent_path();
 
 
     /*
@@ -140,16 +112,6 @@ bool prepareGamePrefix(Context& ctx)
     {
         return false;
     }
-
-
-    ctx.prefixMergedDirectory =
-        temporaryPrefixDirectory /
-        "merged_prefix";
-
-
-    ctx.prefixMergedPfxDirectory =
-        ctx.prefixMergedDirectory /
-        "pfx";
 
 
     std::error_code ec;

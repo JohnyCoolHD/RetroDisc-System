@@ -73,9 +73,52 @@ struct WineConfig
 };
 
 
+/*
+    ================================================================
+    COMMAND LINE OPTIONS
+    ================================================================
+
+    Values exactly as given on the command line. They are applied on
+    top of manifest.json and config.json (see
+    applyCommandLineOptions()), so the precedence is:
+
+        command line  >  config.json  >  manifest.json
+*/
+
+struct CommandLineOptions
+{
+    std::string runtime;
+    std::string runtimePath;
+    std::string runtimeVersion;
+
+    std::filesystem::path prefix;
+
+    std::vector<
+        std::string
+    > arguments;
+
+    std::map<
+        std::string,
+        std::string
+    > environment;
+
+    bool verbose = false;
+    bool quiet = false;
+    bool noDiscord = false;
+    bool dryRun = false;
+};
+
+
 struct Context
 {
     std::filesystem::path root;
+
+    CommandLineOptions options;
+
+    /* Path of config.json and whether it was read from defaults
+       (dry run without an existing config). */
+    std::filesystem::path configPath;
+    bool configFromDefaults = false;
 
     /*
         ============================================================
@@ -111,6 +154,25 @@ struct Context
 
     std::string protonVersion;
     std::string protonPath;
+
+    /* Wine selection (--runtime-version / --runtime-path). */
+    std::string wineVersion;
+    std::string winePath;
+
+    /* The exact wine binary resolved for this launch (empty when
+       the wine from PATH is used). */
+    std::filesystem::path resolvedWinePath;
+
+    /*
+        --prefix: the directory is used directly as the Wine prefix
+        (Proton: as the compat-data directory containing pfx/).
+        No overlay is mounted, nothing is persisted in <datapath>.
+    */
+    bool customPrefix = false;
+
+    /* The custom prefix's wineserver was already waited for
+       (cleanup can run more than once). */
+    bool customPrefixSettled = false;
 
     /* The exact Proton executable resolved for this launch. */
     std::filesystem::path resolvedProtonPath;

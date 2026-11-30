@@ -22,8 +22,17 @@ bool cleanupFilesystem(Context& ctx)
         has completely shut down.
     */
 
-    if(ctx.prefixOverlayMounted)
+    if(
+        ctx.prefixOverlayMounted ||
+        (
+            ctx.customPrefix &&
+            !ctx.customPrefixSettled
+        )
+    )
     {
+        ctx.customPrefixSettled =
+            ctx.customPrefix;
+
         const auto winePrefix =
             ctx.prefixMergedPfxDirectory;
 
@@ -250,7 +259,15 @@ bool cleanupFilesystem(Context& ctx)
         ============================================================
     */
 
-    if(!ctx.prefixOverlayMounted)
+    /*
+        A custom prefix (--prefix) belongs to the user. It is never
+        a temporary directory and must never be removed here.
+    */
+
+    if(
+        !ctx.prefixOverlayMounted &&
+        !ctx.customPrefix
+    )
     {
         /*
             Remove the temporary per-launch prefix directory.

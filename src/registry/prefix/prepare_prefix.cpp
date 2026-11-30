@@ -17,6 +17,13 @@ bool preparePrefix(
     Context& ctx
 )
 {
+    if(ctx.customPrefix)
+    {
+        return prepareCustomPrefix(
+            ctx
+        );
+    }
+
     return prepareGamePrefix(
         ctx
     );

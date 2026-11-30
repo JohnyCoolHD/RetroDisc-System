@@ -27,16 +27,13 @@ bool initializeGlobalPrefix(
     Context& ctx
 )
 {
-    const auto home =
-        getHome();
+    std::string versionIdentifier;
 
-
-    if(home.empty())
+    if(!resolveGlobalPrefix(
+        ctx,
+        versionIdentifier
+    ))
     {
-        std::cerr
-            << "Could not determine HOME directory."
-            << std::endl;
-
         return false;
     }
 
@@ -48,53 +45,6 @@ bool initializeGlobalPrefix(
 
     const bool useProton =
         (runtimeFolder == "proton");
-
-
-    std::filesystem::path proton;
-
-    if(useProton)
-    {
-        proton =
-            resolveProton(ctx);
-
-        if(proton.empty())
-        {
-            std::cerr
-                << "Could not find Proton for global base prefix."
-                << std::endl;
-
-            return false;
-        }
-
-        std::error_code canonicalError;
-
-        const auto canonicalProton =
-            std::filesystem::weakly_canonical(
-                proton,
-                canonicalError
-            );
-
-        ctx.resolvedProtonPath =
-            canonicalError
-                ? proton
-                : canonicalProton;
-    }
-
-
-    const std::string versionIdentifier =
-        useProton
-            ? resolveProtonVersionIdentifier(
-                ctx.resolvedProtonPath
-            )
-            : resolveWineVersionIdentifier();
-
-
-    ctx.globalPrefixDirectory =
-        resolveGlobalPrefixDirectory(
-            home,
-            runtimeFolder,
-            versionIdentifier
-        );
 
 
     const auto compatDataDirectory =

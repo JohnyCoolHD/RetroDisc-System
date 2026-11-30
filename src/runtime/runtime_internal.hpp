@@ -73,11 +73,38 @@ std::filesystem::path findProton(
 
 /*
     ================================================================
+    WINE
+    ================================================================
+*/
+
+/*
+    Resolves --runtime-path / --runtime-version for Wine and puts the
+    selected wine in front of PATH for this process (and therefore
+    for every command RetroDisc starts).
+*/
+
+bool resolveWine(
+    Context& ctx
+);
+
+
+/*
+    ================================================================
     ENVIRONMENT VALIDATION
     ================================================================
 */
 
 bool validEnvironmentName(
+    const std::string& name
+);
+
+
+/*
+    Variables owned by RetroDisc. External configuration and the
+    command line must never replace them.
+*/
+
+bool isReservedEnvironmentName(
     const std::string& name
 );
 

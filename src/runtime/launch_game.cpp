@@ -2,6 +2,7 @@
 #include "runtime.hpp"
 #include "filesystem.hpp"
 #include "context.hpp"
+#include "logging.hpp"
 
 #include <filesystem>
 #include <iostream>
@@ -128,9 +129,17 @@ bool launchGame(
             ec
         );
 
+    /*
+        A custom Proton prefix (--prefix) is created by Proton on
+        the first launch, so pfx/ may not exist yet.
+    */
+
     if(
-        ec ||
-        !std::filesystem::is_directory(prefixStatus)
+        !ctx.customPrefix &&
+        (
+            ec ||
+            !std::filesystem::is_directory(prefixStatus)
+        )
     )
     {
         std::cerr
@@ -177,10 +186,18 @@ bool launchGame(
         runtime is started.
     */
 
-    if(!prepareRuntimeUser(
-        ctx,
-        runtimeUser
-    ))
+    /*
+        A custom prefix (--prefix) is used as it is: RetroDisc does
+        not rewrite its user profiles.
+    */
+
+    if(
+        !ctx.customPrefix &&
+        !prepareRuntimeUser(
+            ctx,
+            runtimeUser
+        )
+    )
     {
         cleanupFilesystem(ctx);
 
@@ -216,6 +233,45 @@ bool launchGame(
         << "    "
         << ctx.runtime
         << std::endl;
+
+    if(ctx.customPrefix)
+    {
+        std::cout
+            << "Prefix mode:"
+            << std::endl
+            << "    custom (used directly, no overlay)"
+            << std::endl;
+    }
+
+    if(!ctx.resolvedProtonPath.empty())
+    {
+        logging::verbose()
+            << "Proton:"
+            << std::endl
+            << "    "
+            << ctx.resolvedProtonPath
+            << std::endl;
+    }
+
+    if(!ctx.resolvedWinePath.empty())
+    {
+        logging::verbose()
+            << "Wine:"
+            << std::endl
+            << "    "
+            << ctx.resolvedWinePath
+            << std::endl;
+    }
+
+    for(const auto& argument : ctx.arguments)
+    {
+        logging::verbose()
+            << "Game argument:"
+            << std::endl
+            << "    "
+            << argument
+            << std::endl;
+    }
 
     std::cout
         << "Windows user:"

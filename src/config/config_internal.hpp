@@ -33,3 +33,16 @@ std::filesystem::path getGameConfigPath(
 bool createDefaultGameConfig(
     const Context& ctx
 );
+
+
+/*
+    Reads the configuration createDefaultGameConfig() would write
+    (external config.json next to the executable, otherwise the
+    embedded runtime configuration) without writing anything.
+    Used by --dry-run.
+*/
+
+bool readDefaultGameConfig(
+    const Context& ctx,
+    std::string& output
+);

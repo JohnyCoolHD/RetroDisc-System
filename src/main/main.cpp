@@ -5,6 +5,7 @@
 #include "runtime.hpp"
 #include "registry.hpp"
 #include "discord.hpp"
+#include "logging.hpp"
 
 #include <exception>
 #include <filesystem>
@@ -57,14 +58,32 @@ int main(
         ============================================================
     */
 
-    if(!parseCommandLine(
-        argc,
-        argv,
-        ctx
-    ))
+    switch(
+        parseCommandLine(
+            argc,
+            argv,
+            ctx
+        )
+    )
     {
-        return 1;
+        case ParseResult::Continue:
+            break;
+
+        case ParseResult::Exit:
+            return 0;
+
+        case ParseResult::Error:
+            return 1;
     }
+
+
+    logging::initialize(
+        ctx.options.quiet
+            ? logging::Level::Quiet
+            : ctx.options.verbose
+                ? logging::Level::Verbose
+                : logging::Level::Normal
+    );
 
 
     /*
@@ -209,6 +228,59 @@ int main(
 
     /*
         ============================================================
+        COMMAND LINE OVERRIDES
+        ============================================================
+
+        command line  >  config.json  >  manifest.json
+    */
+
+    if(
+        !applyCommandLineOptions(
+            ctx
+        )
+    )
+    {
+        return 1;
+    }
+
+
+    /*
+        ============================================================
+        RUNTIME
+        ============================================================
+
+        Resolved before anything is mounted or created, so a wrong
+        --runtime-path / --runtime-version fails early.
+    */
+
+    if(
+        !resolveRuntime(
+            ctx
+        )
+    )
+    {
+        return 1;
+    }
+
+
+    /*
+        ============================================================
+        DRY RUN
+        ============================================================
+    */
+
+    if(ctx.options.dryRun)
+    {
+        return runDryRun(
+            ctx
+        )
+            ? 0
+            : 1;
+    }
+
+
+    /*
+        ============================================================
         GAME FILESYSTEM
         ============================================================
     */
@@ -261,7 +333,13 @@ int main(
         ============================================================
     */
 
-    if(
+    if(ctx.options.noDiscord)
+    {
+        std::cout
+            << "Discord Rich Presence disabled."
+            << std::endl;
+    }
+    else if(
         discord.connect(
             DISCORD_APPLICATION_ID
         )
